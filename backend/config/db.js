@@ -116,6 +116,8 @@
 
 
 
+
+
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
@@ -126,8 +128,8 @@ const dbConfig = {
   password: process.env.DB_PASSWORD || '',
   charset: 'utf8mb4',
 
-  // Enable SSL for TiDB Cloud
-  ssl: process.env.DB_SSL === 'true'
+  // Enable TLS for TiDB Cloud
+  ssl: (process.env.DB_SSL || process.env.TIDB_ENABLE_SSL) === 'true'
     ? { minVersion: 'TLSv1.2' }
     : undefined
 };
@@ -149,12 +151,8 @@ const initDB = async () => {
 
     const dbName = process.env.DB_NAME || 'shopmaster';
 
-    // Create database if it does not exist
-    // Note: TiDB may require database creation through its
-    // SQL editor or a user with the necessary privileges.
-    await conn.query(
-      `CREATE DATABASE IF NOT EXISTS \`${dbName}\``
-    );
+    // Keep your existing database/table initialization logic here.
+    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
 
     await conn.changeUser({ database: dbName });
 
