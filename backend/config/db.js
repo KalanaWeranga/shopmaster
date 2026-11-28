@@ -129,9 +129,9 @@ const dbConfig = {
   charset: 'utf8mb4',
 
   // Enable TLS for TiDB Cloud
-  ssl: (process.env.DB_SSL || process.env.TIDB_ENABLE_SSL) === 'true'
-    ? { minVersion: 'TLSv1.2' }
-    : undefined
+  ssl: {
+        minVersion: 'TLSv1.2'
+  }
 };
 
 const pool = mysql.createPool({
