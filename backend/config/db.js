@@ -118,6 +118,7 @@
 
 
 
+
 const mysql = require('mysql2/promise');
 require('dotenv').config();
 
@@ -126,35 +127,29 @@ const dbConfig = {
   port: Number(process.env.DB_PORT || 3306),
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_NAME || 'shopmaster',
   charset: 'utf8mb4',
 
-  // Enable TLS for TiDB Cloud
+  // TiDB Cloud requires secure connections
   ssl: {
-        minVersion: 'TLSv1.2'
-  }
-};
+    minVersion: 'TLSv1.2'
+  },
 
-const pool = mysql.createPool({
-  ...dbConfig,
-  database: process.env.DB_NAME || 'shopmaster',
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0
-});
+};
+
+const pool = mysql.createPool(dbConfig);
 
 const initDB = async () => {
   let conn;
 
   try {
-    // Connect to TiDB without selecting a database
-    conn = await mysql.createConnection(dbConfig);
+    // Connect directly to the existing application database
+    conn = await pool.getConnection();
 
-    const dbName = process.env.DB_NAME || 'shopmaster';
-
-    // Keep your existing database/table initialization logic here.
-    await conn.query(`CREATE DATABASE IF NOT EXISTS \`${dbName}\``);
-
-    await conn.changeUser({ database: dbName });
+    console.log('✅ Connected to TiDB Cloud');
 
     await conn.query(`
       CREATE TABLE IF NOT EXISTS users (
@@ -238,7 +233,7 @@ const initDB = async () => {
       )
     `);
 
-    console.log('✅ Database initialized successfully');
+    console.log('✅ Database tables initialized successfully');
 
   } catch (error) {
     console.error('❌ Database initialization failed:', error);
@@ -246,7 +241,7 @@ const initDB = async () => {
 
   } finally {
     if (conn) {
-      await conn.end();
+      conn.release();
     }
   }
 };
